@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iThink Sales — CRO Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{
+  --red:#C0392B;--red-l:#FADBD8;--red-m:#E74C3C;
+  --green:#1E8449;--green-l:#D5F5E3;
+  --amber:#D4AC0D;--amber-l:#FEF9E7;
+  --blue:#1A5276;--blue-l:#D6EAF8;
+  --orange:#E67E22;
+  --gray-d:#2C3E50;--gray-m:#7F8C8D;--gray-l:#F2F3F4;
+  --white:#FFFFFF;--border:#E5E7EB;
+  --text:#1a1a1a;--text-m:#6B7280;
+  --surface:#F9FAFB;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--surface);color:var(--text);font-size:13px}
+
+.topbar{background:var(--white);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;gap:10px;height:52px;position:sticky;top:0;z-index:100}
+.logo-mark{width:28px;height:28px;background:var(--red);border-radius:6px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:600;flex-shrink:0}
+.logo-name{font-size:14px;font-weight:600}
+.logo-sub{font-size:11px;color:var(--text-m)}
+.spacer{flex:1}
+.pill{font-size:11px;padding:4px 10px;border-radius:20px;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.pill-live{background:#D5F5E3;color:#1E8449}
+.pill-date{background:var(--gray-l);color:var(--text-m)}
+.pill-dot{width:6px;height:6px;border-radius:50%;background:#1E8449;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.refresh-btn{padding:6px 14px;border-radius:6px;border:1px solid var(--border);background:var(--white);font-size:12px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:5px;color:var(--text);transition:background .15s}
+.refresh-btn:hover{background:var(--gray-l)}
+.spin{animation:spin 1s linear infinite;display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.setup{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:24px;margin:20px 24px;display:none}
+.setup.show{display:block}
+.setup h2{font-size:16px;font-weight:600;margin-bottom:6px}
+.setup p{font-size:12px;color:var(--text-m);line-height:1.7;margin-bottom:16px}
+.setup-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:20px}
+.step{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px}
+.step-num{font-size:10px;font-weight:600;color:var(--red);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.step-title{font-size:12px;font-weight:500;margin-bottom:3px}
+.step-desc{font-size:11px;color:var(--text-m);line-height:1.5}
+.input-row{display:flex;gap:8px;flex-wrap:wrap}
+.input-row input{flex:1;min-width:260px;padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-size:12px;background:var(--white)}
+.input-row input:focus{outline:none;border-color:var(--red)}
+.btn-connect{padding:8px 20px;background:var(--red);color:#fff;border:none;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer}
+.btn-connect:hover{background:#A93226}
+.edit-link{font-size:11px;color:var(--text-m);cursor:pointer;text-decoration:underline;margin-left:8px}
+
+.content{padding:20px 24px}
+.section-label{font-size:11px;font-weight:500;color:var(--text-m);letter-spacing:.05em;text-transform:uppercase;margin-bottom:10px}
+
+.krow{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px}
+.kcard{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.kl{font-size:11px;color:var(--text-m);margin-bottom:6px}
+.kv{font-size:24px;font-weight:600;line-height:1;margin-bottom:4px}
+.ks{font-size:11px}
+.kbar{height:3px;border-radius:2px;background:var(--border);margin-top:10px;overflow:hidden}
+.kf{height:100%;border-radius:2px;transition:width .6s}
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.g31{display:grid;grid-template-columns:1.5fr 1fr;gap:12px;margin-bottom:12px}
+@media(max-width:680px){.g2,.g31{grid-template-columns:1fr}}
+.card{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:16px}
+.card-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.card-title{font-size:12px;font-weight:600}
+.badge{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:500}
+
+.trow{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px}
+.trow:last-child{border-bottom:none}
+.av{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0}
+.tn{flex:1}
+.bw{width:70px;background:var(--gray-l);border-radius:2px;height:4px;overflow:hidden;flex-shrink:0}
+.bf{height:100%;border-radius:2px;transition:width .6s}
+.tv{font-size:12px;font-weight:600;min-width:36px;text-align:right}
+
+.alert-item{display:flex;gap:8px;padding:9px 0;border-bottom:1px solid var(--border);font-size:12px}
+.alert-item:last-child{border-bottom:none}
+.adot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:4px}
+
+table.rt{width:100%;border-collapse:collapse;font-size:11px}
+table.rt th{background:var(--gray-l);padding:7px 10px;text-align:left;font-weight:500;color:var(--text-m);border:1px solid var(--border);white-space:nowrap}
+table.rt td{padding:7px 10px;border:1px solid var(--border)}
+table.rt tr:nth-child(even) td{background:var(--surface)}
+.tg{padding:1px 7px;border-radius:4px;font-weight:500;font-size:11px}
+.tg-g{background:var(--green-l);color:var(--green)}
+.tg-a{background:var(--amber-l);color:#7D6608}
+.tg-r{background:var(--red-l);color:var(--red)}
+
+.footer{text-align:center;font-size:11px;color:var(--text-m);padding:16px 0 4px}
+.empty{text-align:center;padding:60px 20px;color:var(--text-m)}
+.empty h3{font-size:16px;font-weight:500;color:var(--text);margin-bottom:8px}
+.error-box{background:#FADBD8;border:1px solid #F1948A;border-radius:8px;padding:12px 16px;margin:20px 24px;font-size:12px;color:var(--red);display:none}
+.error-box.show{display:block}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div style="display:flex;align-items:center;gap:8px">
+    <div class="logo-mark">iT</div>
+    <div><div class="logo-name">iThink Sales</div><div class="logo-sub">CRO Dashboard</div></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="pill pill-live" id="status-pill">
+    <div class="pill-dot" id="s-dot"></div>
+    <span id="s-text">Not connected</span>
+  </div>
+  <div class="pill pill-date" id="date-pill">—</div>
+  <button class="refresh-btn" onclick="loadData()">
+    <svg id="ri" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+    <svg class="spin" id="si" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+    Refresh
+  </button>
+</div>
+
+<div class="error-box" id="error-box"></div>
+
+<div class="setup show" id="setup">
+  <h2>Connect your Google Sheet</h2>
+  <p>No API keys or tokens needed. Just make your sheet publicly readable and paste the URL below — the dashboard reads it directly.</p>
+  <div class="setup-steps">
+    <div class="step">
+      <div class="step-num">Step 1</div>
+      <div class="step-title">Open your Google Sheet</div>
+      <div class="step-desc">The iThink_Sheets_Template you downloaded and imported into Google Sheets.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">Step 2</div>
+      <div class="step-title">Make it public</div>
+      <div class="step-desc">Click Share → Change to "Anyone with the link" → Viewer → Done.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">Step 3</div>
+      <div class="step-title">Copy the URL</div>
+      <div class="step-desc">Copy the full URL from your browser address bar and paste it below.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">Step 4</div>
+      <div class="step-title">That's it</div>
+      <div class="step-desc">Click Connect. The dashboard reads your sheet on every refresh — no setup again.</div>
+    </div>
+  </div>
+  <div class="input-row">
+    <input id="sheet-url" type="text" placeholder="https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit..." />
+    <button class="btn-connect" onclick="saveSheet()">Connect sheet</button>
+  </div>
+</div>
+
+<div class="content" id="content">
+  <div class="empty" id="empty-state">
+    <h3>Paste your Google Sheet URL above to get started</h3>
+    <p>Your team fills the Daily Log tab each evening.<br>This dashboard reads it live on every refresh.</p>
+  </div>
+  <div id="dash" style="display:none">
+    <div class="section-label">Today's pulse</div>
+    <div class="krow" id="krow"></div>
+    <div class="g31">
+      <div class="card">
+        <div class="card-hd"><span class="card-title">Calls vs target (40) — today</span></div>
+        <div style="position:relative;height:210px"><canvas id="c-calls" role="img" aria-label="Bar chart of calls made today by each rep">Loading</canvas></div>
+        <div style="display:flex;gap:14px;margin-top:8px;font-size:11px;color:var(--text-m)">
+          <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#2a78d6"></span>Calls made</span>
+          <span style="display:flex;align-items:center;gap:4px"><span style="width:16px;height:2px;border-top:2px dashed #E74C3C;display:inline-block"></span>Target (40)</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd">
+          <span class="card-title">Action alerts</span>
+          <span class="badge" id="alert-badge" style="background:var(--red-l);color:var(--red)">—</span>
+        </div>
+        <div id="alerts"></div>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <div class="card-hd"><span class="card-title">Pipeline coverage by rep</span></div>
+        <div id="coverage"></div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><span class="card-title">Demos booked today</span></div>
+        <div style="position:relative;height:240px"><canvas id="c-demos" role="img" aria-label="Horizontal bar chart of demos booked by rep">Loading</canvas></div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-hd">
+        <span class="card-title">Full rep scorecard — today</span>
+        <span id="sheet-link-label" style="font-size:11px;color:var(--text-m)"></span>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="rt"><thead><tr>
+          <th>Rep</th><th>Calls</th><th>WhatsApp</th><th>Emails</th>
+          <th>Demos</th><th>Follow-ups</th><th>CRM updates</th>
+          <th>Registrations</th><th>Coverage</th><th>Notes</th>
+        </tr></thead><tbody id="rep-tbody"></tbody></table>
+      </div>
+    </div>
+    <div class="footer" id="footer"></div>
+  </div>
+</div>
+
+<script>
+const TARGET = 40;
+const AV_BG  = ['#EAF3DE','#E6F1FB','#EEEDFE','#FAEEDA','#FCEBEB','#E1F5EE','#FEF9E7','#FBEAF0','#D6EAF8','#F2F3F4'];
+const AV_FG  = ['#27500A','#0C447C','#3C3489','#633806','#791F1F','#085041','#7D6608','#72243E','#1A5276','#5F5E5A'];
+let callChart=null, demoChart=null;
+
+function getSheetId(url){
+  const m = url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  return m ? m[1] : null;
+}
+
+function saveSheet(){
+  const url = document.getElementById('sheet-url').value.trim();
+  const id = getSheetId(url);
+  if(!id){ showError('Could not find a Sheet ID in that URL. Make sure you paste the full Google Sheets URL.'); return; }
+  localStorage.setItem('gs_sheet_id', id);
+  document.getElementById('setup').classList.remove('show');
+  hideError();
+  loadData();
+}
+
+function loadData(){
+  const id = localStorage.getItem('gs_sheet_id');
+  if(!id){ document.getElementById('setup').classList.add('show'); return; }
+  setLoading(true);
+  hideError();
+  const csvUrl = `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&sheet=Daily%20Log`;
+  fetch(csvUrl)
+    .then(r=>{ if(!r.ok) throw new Error(`HTTP ${r.status}`); return r.text(); })
+    .then(csv=>{ renderDashboard(parseCSV(csv)); })
+    .catch(e=>{
+      showError(`Could not read your sheet. Make sure: (1) the sheet is set to "Anyone with the link" → Viewer, (2) the tab is named exactly "Daily Log", (3) you have an internet connection. Error: ${e.message}`);
+      setStatus('error','Connection failed');
+    })
+    .finally(()=>setLoading(false));
+}
+
+function parseCSV(text){
+  const lines = text.trim().split('\n').map(l=>{
+    const cols=[];let cur='',inQ=false;
+    for(let i=0;i<l.length;i++){
+      const ch=l[i];
+      if(ch==='"'){inQ=!inQ;}
+      else if(ch===','&&!inQ){cols.push(cur.trim());cur='';}
+      else{cur+=ch;}
+    }
+    cols.push(cur.trim());
+    return cols;
+  });
+  if(lines.length<2) return [];
+  const headers = lines[0].map(h=>h.replace(/^"|"$/g,'').toLowerCase().trim());
+  const rows=[];
+  for(let i=1;i<lines.length;i++){
+    const row={};
+    lines[i].forEach((v,ci)=>{ row[headers[ci]||`col${ci}`]=v.replace(/^"|"$/g,'').trim(); });
+    if(row['rep name']&&row['rep name']!=='—'&&row['rep name']!=='TARGET →'&&row['rep name']!=='Rep name'&&row['date']){
+      rows.push({
+        date:     row['date']||'',
+        rep:      row['rep name']||'',
+        calls:    parseInt(row['calls made'])||0,
+        whatsapp: parseInt(row['whatsapp msgs'])||0,
+        emails:   parseInt(row['emails sent'])||0,
+        demos:    parseInt(row['demos booked'])||0,
+        followups:parseInt(row['follow-ups done'])||0,
+        crm:      parseInt(row['deals updated in crm'])||0,
+        regs:     parseInt(row['new registrations'])||0,
+        coverage: parseFloat(row['pipeline coverage (x)']||row['coverage'])||0,
+        notes:    row['notes / blockers']||''
+      });
+    }
+  }
+  return rows;
+}
+
+function renderDashboard(rows){
+  if(!rows.length){
+    showError('The Daily Log tab is empty or has no data yet. Ask your reps to fill it in, then refresh.');
+    setStatus('warning','No data yet');
+    return;
+  }
+  const latestDate = rows.reduce((a,b)=>a.date>b.date?a:b).date;
+  const today = rows.filter(r=>r.date===latestDate);
+  const totalCalls = today.reduce((s,r)=>s+r.calls,0);
+  const totalDemos = today.reduce((s,r)=>s+r.demos,0);
+  const totalRegs  = today.reduce((s,r)=>s+r.regs,0);
+  const below = today.filter(r=>r.calls<TARGET).length;
+  document.getElementById('date-pill').textContent = latestDate;
+  setStatus('live',`Live · ${today.length} reps`);
+  renderKRow(totalCalls,totalDemos,totalRegs,below,today.length);
+  renderCharts(today);
+  renderCoverage(today);
+  renderAlerts(today);
+  renderTable(today);
+  document.getElementById('empty-state').style.display='none';
+  document.getElementById('dash').style.display='block';
+  const id=localStorage.getItem('gs_sheet_id');
+  document.getElementById('sheet-link-label').innerHTML=`<a href="https://docs.google.com/spreadsheets/d/${id}" target="_blank" style="color:var(--text-m)">Open sheet</a> · <span class="edit-link" onclick="resetSheet()">Change sheet</span>`;
+  document.getElementById('footer').textContent=`Last refreshed: ${new Date().toLocaleTimeString()} · Source: Google Sheets Daily Log`;
+}
+
+function renderKRow(calls,demos,regs,below,total){
+  const pct=(v,max)=>Math.min(100,Math.round(v/max*100));
+  document.getElementById('krow').innerHTML=`
+    <div class="kcard">
+      <div class="kl">Total calls today</div>
+      <div class="kv" style="color:${calls>=total*TARGET?'#1E8449':'#2C3E50'}">${calls}</div>
+      <div class="ks" style="color:var(--text-m)">${total} reps · target ${total*TARGET}</div>
+      <div class="kbar"><div class="kf" style="width:${pct(calls,total*TARGET)}%;background:#1baf7a"></div></div>
+    </div>
+    <div class="kcard">
+      <div class="kl">Demos booked</div>
+      <div class="kv">${demos}</div>
+      <div class="ks" style="color:${demos>=total?'#1E8449':'#D4AC0D'}">Target ${total}+ today</div>
+      <div class="kbar"><div class="kf" style="width:${pct(demos,total)}%;background:${demos>=total?'#1baf7a':'#eda100'}"></div></div>
+    </div>
+    <div class="kcard">
+      <div class="kl">New registrations</div>
+      <div class="kv">${regs}</div>
+      <div class="ks" style="color:${regs>=2?'#1E8449':'#D4AC0D'}">Target 2+ per day</div>
+      <div class="kbar"><div class="kf" style="width:${Math.min(100,regs*50)}%;background:${regs>=2?'#1baf7a':'#eda100'}"></div></div>
+    </div>
+    <div class="kcard">
+      <div class="kl">Reps below target</div>
+      <div class="kv" style="color:${below===0?'#1E8449':'#C0392B'}">${below}</div>
+      <div class="ks" style="color:${below===0?'#1E8449':'#C0392B'}">${below===0?'All on target':'Need attention'}</div>
+      <div class="kbar"><div class="kf" style="width:${pct(below,total)}%;background:#E74C3C"></div></div>
+    </div>`;
+}
+
+function renderCharts(today){
+  const sorted=[...today].sort((a,b)=>b.calls-a.calls);
+  const muted='#898781', grid='#e5e7eb';
+  if(callChart) callChart.destroy();
+  callChart=new Chart(document.getElementById('c-calls'),{
+    type:'bar',
+    data:{
+      labels:sorted.map(r=>r.rep.split(' ')[0]),
+      datasets:[
+        {data:sorted.map(r=>r.calls),backgroundColor:sorted.map(r=>r.calls>=TARGET?'#2a78d6':r.calls>=30?'#eda100':'#E74C3C'),borderRadius:3,barThickness:18},
+        {data:sorted.map(()=>TARGET),type:'line',borderColor:'#E74C3C',borderDash:[4,3],borderWidth:1.5,pointRadius:0,fill:false}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.raw} calls`}}},
+      scales:{x:{grid:{display:false},ticks:{color:muted,font:{size:10}}},y:{grid:{color:grid},ticks:{color:muted,font:{size:10}},min:0,max:Math.max(60,...sorted.map(r=>r.calls))+5}}}
+  });
+  const ds=[...today].sort((a,b)=>b.demos-a.demos);
+  if(demoChart) demoChart.destroy();
+  demoChart=new Chart(document.getElementById('c-demos'),{
+    type:'bar',
+    data:{labels:ds.map(r=>r.rep.split(' ')[0]),datasets:[{data:ds.map(r=>r.demos),backgroundColor:'#2a78d6',borderRadius:3,barThickness:14}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.raw} demos`}}},
+      scales:{x:{grid:{color:grid},ticks:{color:muted,font:{size:10}}},y:{grid:{display:false},ticks:{color:muted,font:{size:11}}}}}
+  });
+}
+
+function renderCoverage(today){
+  const sorted=[...today].sort((a,b)=>b.coverage-a.coverage);
+  document.getElementById('coverage').innerHTML=sorted.map((r,i)=>{
+    const c=r.coverage>=3?'#1baf7a':r.coverage>=2?'#eda100':'#E74C3C';
+    return `<div class="trow">
+      <div class="av" style="background:${AV_BG[i%AV_BG.length]};color:${AV_FG[i%AV_FG.length]}">${initials(r.rep)}</div>
+      <div class="tn"><div style="font-weight:500">${r.rep}</div><div style="font-size:10px;color:var(--text-m)">${r.calls} calls · ${r.demos} demos</div></div>
+      <div class="tv" style="color:${c}">${r.coverage}x</div>
+      <div class="bw"><div class="bf" style="width:${Math.min(100,r.coverage/4*100)}%;background:${c}"></div></div>
+    </div>`;
+  }).join('');
+}
+
+function renderAlerts(today){
+  const a=[];
+  today.filter(r=>r.calls<TARGET).forEach(r=>a.push({sev:'r',t:`${r.rep} — ${r.calls} calls (below ${TARGET})`,s:'1:1 needed today'}));
+  today.filter(r=>r.notes&&r.notes.length>3&&r.notes!=='—').forEach(r=>a.push({sev:'a',t:`${r.rep} flagged a blocker`,s:r.notes}));
+  today.filter(r=>r.coverage<2&&r.coverage>0).forEach(r=>{if(!a.find(x=>x.t.includes(r.rep)&&x.s.includes('coverage')))a.push({sev:'r',t:`${r.rep} — ${r.coverage}x pipeline coverage`,s:'Below 2x — urgent prospecting needed'});});
+  document.getElementById('alert-badge').textContent=`${a.length} alert${a.length!==1?'s':''}`;
+  document.getElementById('alerts').innerHTML=a.length?a.slice(0,6).map(x=>`
+    <div class="alert-item">
+      <div class="adot" style="background:${x.sev==='r'?'#E74C3C':'#eda100'}"></div>
+      <div style="flex:1;line-height:1.5"><strong>${x.t}</strong><br><span style="color:var(--text-m)">${x.s}</span></div>
+    </div>`).join(''):'<div style="text-align:center;padding:20px;color:var(--text-m);font-size:12px">No alerts — team on track</div>';
+}
+
+function renderTable(today){
+  const sorted=[...today].sort((a,b)=>b.calls-a.calls);
+  document.getElementById('rep-tbody').innerHTML=sorted.map(r=>`<tr>
+    <td style="font-weight:500">${r.rep}</td>
+    <td style="text-align:center"><span class="tg ${r.calls>=TARGET?'tg-g':r.calls>=30?'tg-a':'tg-r'}">${r.calls}</span></td>
+    <td style="text-align:center">${r.whatsapp}</td>
+    <td style="text-align:center">${r.emails}</td>
+    <td style="text-align:center;font-weight:500">${r.demos}</td>
+    <td style="text-align:center">${r.followups}</td>
+    <td style="text-align:center">${r.crm}</td>
+    <td style="text-align:center">${r.regs}</td>
+    <td style="text-align:center"><span class="tg ${r.coverage>=3?'tg-g':r.coverage>=2?'tg-a':'tg-r'}">${r.coverage}x</span></td>
+    <td style="color:var(--text-m);font-size:11px">${r.notes||'—'}</td>
+  </tr>`).join('');
+}
+
+function initials(name){return name?name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2):'??'}
+function setLoading(on){document.getElementById('ri').style.display=on?'none':'block';document.getElementById('si').style.display=on?'block':'none';}
+function setStatus(type,text){
+  const p=document.getElementById('status-pill'),d=document.getElementById('s-dot'),s=document.getElementById('s-text');
+  s.textContent=text;
+  if(type==='live'){p.style.background='#D5F5E3';p.style.color='#1E8449';d.style.background='#1E8449';}
+  if(type==='error'){p.style.background='#FADBD8';p.style.color='#C0392B';d.style.background='#C0392B';}
+  if(type==='warning'){p.style.background='#FEF9E7';p.style.color='#7D6608';d.style.background='#eda100';}
+}
+function showError(msg){const e=document.getElementById('error-box');e.textContent=msg;e.classList.add('show');}
+function hideError(){document.getElementById('error-box').classList.remove('show');}
+function resetSheet(){localStorage.removeItem('gs_sheet_id');document.getElementById('setup').classList.add('show');document.getElementById('dash').style.display='none';document.getElementById('empty-state').style.display='block';}
+
+window.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('date-pill').textContent=new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+  const id=localStorage.getItem('gs_sheet_id');
+  if(id){document.getElementById('sheet-url').value=`https://docs.google.com/spreadsheets/d/${id}`;document.getElementById('setup').classList.remove('show');loadData();}
+});
+</script>
+</body>
+</html>
